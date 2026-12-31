@@ -26,6 +26,24 @@
      margin-bottom: 10px;
  }
 
+ .settings {
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     flex-wrap: wrap;
+     gap: 8px;
+     margin: 20px 0;
+ }
+
+ .settings label {
+     font-size: 1rem;
+ }
+
+ .settings select {
+     padding: 8px;
+     font-size: 1rem;
+ }
+
  input[type="button"],
  input[type="submit"] {
      background-color: #4CAF50;
@@ -64,6 +82,7 @@
      padding: 40px;
      border-radius: 10px;
      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+     max-width: calc(100% - 80px);
  }
 
  input[type="number"] {
