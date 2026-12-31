@@ -1,14 +1,33 @@
 var ans;
 var startTime, interval;
-var lastTime = 0;
 var isGameRunning = false;
 
 function generate() {
-    var one = Math.floor(Math.random() * 20) + 1;
-    var two = Math.floor(Math.random() * 20) + 1;
-    ans = one + two;
+    var digits = parseInt(document.getElementById("digitCount").value, 10);
+    var min = Math.pow(10, digits - 1);
+    var max = Math.pow(10, digits) - 1;
+    var one = Math.floor(Math.random() * (max - min + 1)) + min;
+    var two = Math.floor(Math.random() * (max - min + 1)) + min;
+    var operation = document.getElementById("operation").value;
 
-    document.getElementById("sum").innerHTML = one + " + " + two;
+    if (operation === "mixed") {
+        operation = Math.random() < 0.5 ? "addition" : "subtraction";
+    }
+
+    if (operation === "subtraction" && two > one) {
+        var temp = one;
+        one = two;
+        two = temp;
+    }
+
+    if (operation === "addition") {
+        ans = one + two;
+    } else {
+        ans = one - two;
+    }
+
+    document.getElementById("sum").textContent =
+        one + (operation === "addition" ? " + " : " - ") + two;
     document.getElementById("result").innerHTML = "";
     document.getElementById("userAnswer").value = "";
     document.getElementById("userAnswer").focus();
@@ -34,8 +53,18 @@ function startStopwatch() {
 function stopStopwatch() {
     clearInterval(interval);
     var endTime = new Date().getTime();
-    lastTime = (endTime - startTime) / 1000;
-    document.getElementById("lastTime").innerHTML = "Last Time: " + lastTime.toFixed(2) + " seconds";
+    var elapsed = (endTime - startTime) / 1000;
+    document.getElementById("stopwatch").innerHTML = "Time: " + elapsed.toFixed(2) + " seconds";
+}
+
+function resetPractice() {
+    clearInterval(interval);
+    interval = null;
+    isGameRunning = false;
+    document.getElementById("stopwatch").textContent = "Time: 0.00 seconds";
+    document.getElementById("sum").textContent = 'Click "Reveal" to Start';
+    document.getElementById("userAnswer").value = "";
+    document.getElementById("result").textContent = "";
 }
 
 function checkAnswer() {
@@ -53,9 +82,16 @@ function checkAnswer() {
     }
 }
 
+document.getElementById("digitCount").addEventListener("change", resetPractice);
+document.getElementById("operation").addEventListener("change", resetPractice);
+
 document.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
-        checkAnswer(); // Check answer when "Enter" is pressed
+        if (isGameRunning) {
+            checkAnswer();
+        } else {
+            reveal();
+        }
     }
     if (event.key === " ") {
         reveal(); // Trigger reveal when "Space" is pressed
